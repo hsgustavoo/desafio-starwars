@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Star Wars Explorer — Integração com API REST (SWAPI) | Gustavo Henrique (hsgustavoo)</title>
+  <style>
+:root {
+  --floresta: #0F2E2A;
+  --esmeralda: #1F6F5C;
+  --champagne: #C8A86B;
+  --marfim: #F6F1E7;
+  --bg: #F8F5F0;
+  --texto: #263631;
+  --linha: #DDD5C7;
+}
+* { box-sizing: border-box; margin: 0; }
+body { font: 15px/1.6 'Inter', 'Segoe UI', system-ui, sans-serif; color: var(--texto); background: var(--bg); }
+a { color: var(--esmeralda); }
+.topbar { background: var(--floresta); color: var(--marfim); padding: 14px 24px; border-bottom: 2px solid var(--champagne); }
+.topbar-in { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; }
+.badge-hs { width: 30px; height: 30px; border-radius: 8px; background: var(--esmeralda); color: #fff; display: grid; place-items: center; font-size: 13px; border: 1px solid var(--champagne); }
+.nav-links { display: flex; gap: 14px; font-size: 13.5px; }
+.nav-links a { color: var(--marfim); text-decoration: none; opacity: .9; }
+.nav-links a:hover { color: var(--champagne); opacity: 1; }
+.hero { background: linear-gradient(135deg, #0B221F 0%, #0F2E2A 60%, #164038 100%); color: #fff; padding: 44px 24px; }
+.wrap { max-width: 1100px; margin: 0 auto; }
+.eyebrow { color: var(--champagne); text-transform: uppercase; letter-spacing: 1.6px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.hero h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.15; margin-bottom: 12px; }
+.hero p { max-width: 740px; color: #D7E1DD; font-size: 16px; }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.pill { background: rgba(31,111,92,.35); border: 1px solid rgba(200,168,107,.45); color: var(--marfim); padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+main { padding: 32px 24px 56px; }
+.card { background: #fff; border: 1px solid var(--linha); border-radius: 16px; padding: 22px; margin-bottom: 20px; box-shadow: 0 6px 20px rgba(15,46,42,.05); }
+.card h2 { color: var(--floresta); font-size: 19px; margin-bottom: 12px; }
+.card h3 { color: var(--floresta); font-size: 16px; margin-bottom: 8px; }
+.po-box { background: var(--marfim); border-left: 4px solid var(--champagne); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.po-box strong { color: var(--floresta); }
+.btn { background: var(--esmeralda); color: #fff; border: 0; border-radius: 999px; padding: 10px 20px; font: 600 14px inherit; cursor: pointer; transition: .2s; text-decoration: none; display: inline-block; }
+.btn:hover { background: var(--floresta); transform: translateY(-1px); }
+.btn.alt { background: var(--champagne); color: var(--floresta); }
+.btn.gh { background: #fff; color: var(--floresta); border: 1px solid var(--linha); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.kpi { background: var(--floresta); color: #fff; border-radius: 14px; padding: 18px; border: 1px solid rgba(200,168,107,.35); }
+.kpi b { display: block; font-size: 26px; color: var(--champagne); margin-top: 4px; }
+.kpi span { font-size: 12.5px; color: #D5E0DC; }
+input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 10px; font: 14px inherit; background: #fff; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--linha); text-align: left; }
+th { background: var(--marfim); color: var(--floresta); font-weight: 700; }
+.tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--marfim); color: var(--esmeralda); }
+.tag.hit { background: #DFF5EC; color: #115E48; }
+.tag.miss { background: #FBE9D7; color: #8A4A0F; }
+footer { text-align: center; padding: 24px; color: #5A6B65; font-size: 13px; border-top: 1px solid var(--linha); background: var(--marfim); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="https://www.hsgustavoo.com.br" target="_blank" rel="noopener">
+        <span class="badge-hs">hs.</span> Gustavo Henrique · Vitrine de Projetos
+      </a>
+      <nav class="nav-links">
+        <a href="https://github.com/hsgustavoo/desafio-starwars" target="_blank" rel="noopener">Ver Repositório</a>
+        <a href="https://www.hsgustavoo.com.br/portfolio.html" target="_blank" rel="noopener">Portfólio Oficial</a>
+        <a href="https://www.linkedin.com/in/hsgustavoo/" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Arquitetura de Integração & Experiência Web</div>
+      <h1>Star Wars Explorer — Integração com API REST (SWAPI)</h1>
+      <p>Aplicação construída para explorar dados da API pública Star Wars (SWAPI) com busca por categoria, tratamento de falhas e interface simplificada.</p>
+      <div class="pills"><span class="pill">Integração API REST</span><span class="pill">Arquitetura Serverless</span><span class="pill">UX de Busca</span><span class="pill">Resiliência</span></div>
+    </div>
+  </section>
+  <main>
+    <div class="wrap">
+      <div class="po-box"><strong>Meu papel neste projeto:</strong> Defini o fluxo de usuário, a arquitetura de integração com a SWAPI (camada de serviço desacoplada + interface de exploração) e o tratamento de erros, dando vida ao código em Python/Web com apoio de IA e validação prática.</div>
+      
+<div class="card">
+  <h2>Star Wars Explorer (Consumo de API REST — SWAPI)</h2>
+  <p style="margin-bottom:14px;font-size:14px">Busque personagens, planetas ou naves em tempo real (com fallback instantâneo caso a API pública SWAPI esteja lenta).</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+    <select id="sw-cat" style="flex:1;min-width:160px">
+      <option value="people">Personagens</option>
+      <option value="planets">Planetas</option>
+      <option value="starships">Naves</option>
+    </select>
+    <input id="sw-q" placeholder="Filtrar por nome (ex.: Luke, Tatooine, Falcon)..." style="flex:2;min-width:220px" />
+    <button class="btn" id="sw-go">Explorar</button>
+  </div>
+  <p id="sw-status" style="font-size:13px;color:#52645E;margin-bottom:12px"></p>
+  <div class="grid-3" id="sw-res"></div>
+</div>
+
+    </div>
+  </main>
+  <footer>
+    Projeto arquitetado por <strong>Gustavo Henrique Silva (hsgustavoo)</strong> ·
+    <a href="https://www.hsgustavoo.com.br" target="_blank" rel="noopener">hsgustavoo.com.br</a> ·
+    <a href="https://github.com/hsgustavoo/desafio-starwars" target="_blank" rel="noopener">github.com/hsgustavoo/desafio-starwars</a>
+  </footer>
+  <script>
+const FALLBACK = {
+  people: [
+    { name: "Luke Skywalker", info1: "Altura: 172 cm", info2: "Nascimento: 19BBY", info3: "Olhos: Azuis" },
+    { name: "Darth Vader", info1: "Altura: 202 cm", info2: "Nascimento: 41.9BBY", info3: "Olhos: Amarelos" },
+    { name: "Leia Organa", info1: "Altura: 150 cm", info2: "Nascimento: 19BBY", info3: "Olhos: Castanhos" },
+    { name: "Obi-Wan Kenobi", info1: "Altura: 182 cm", info2: "Nascimento: 57BBY", info3: "Olhos: Azul-cinza" },
+    { name: "R2-D2", info1: "Altura: 96 cm", info2: "Nascimento: 33BBY", info3: "Tipo: Droide Astromecânico" },
+    { name: "Yoda", info1: "Altura: 66 cm", info2: "Nascimento: 896BBY", info3: "Mestre Jedi" }
+  ],
+  planets: [
+    { name: "Tatooine", info1: "Clima: Árido", info2: "Terreno: Deserto", info3: "População: 200.000" },
+    { name: "Alderaan", info1: "Clima: Temperado", info2: "Terreno: Planícies e montanhas", info3: "População: 2.000.000.000" },
+    { name: "Naboo", info1: "Clima: Temperado", info2: "Terreno: Colinas e pântanos", info3: "População: 4.500.000.000" },
+    { name: "Coruscant", info1: "Clima: Temperado", info2: "Terreno: Metrópole global", info3: "População: 1.000.000.000.000" }
+  ],
+  starships: [
+    { name: "Millennium Falcon", info1: "Classe: Cargueiro leve YT-1300", info2: "Tripulação: 4", info3: "Passageiros: 6" },
+    { name: "X-wing", info1: "Classe: Caça estelar T-65", info2: "Tripulação: 1", info3: "Hiperdrive: 1.0" },
+    { name: "Star Destroyer", info1: "Classe: Destróier Imperial", info2: "Tripulação: 47.060", info3: "Comprimento: 1.600 m" }
+  ]
+};
+function drawSW(list) {
+  const el = document.getElementById("sw-res");
+  if (!list.length) { el.innerHTML = "<p>Nenhum resultado encontrado para este filtro.</p>"; return; }
+  el.innerHTML = list.map(x => `<div class="card" style="margin:0;background:#F6F1E7">
+    <h3 style="margin-bottom:6px">${x.name}</h3>
+    <p style="font-size:13.5px">${x.info1}</p>
+    <p style="font-size:13.5px">${x.info2}</p>
+    <p style="font-size:13.5px">${x.info3}</p>
+  </div>`).join("");
+}
+async function loadSW() {
+  const cat = document.getElementById("sw-cat").value;
+  const q = document.getElementById("sw-q").value.trim();
+  const st = document.getElementById("sw-status");
+  st.textContent = "Consultando SWAPI...";
+  try {
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 4500);
+    const url = `https://swapi.py4e.com/api/${cat}/${q ? "?search=" + encodeURIComponent(q) : ""}`;
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    const mapped = (d.results || []).slice(0, 9).map(item => {
+      if (cat === "people") return { name: item.name, info1: "Altura: " + item.height + " cm", info2: "Nascimento: " + item.birth_year, info3: "Gênero: " + item.gender };
+      if (cat === "planets") return { name: item.name, info1: "Clima: " + item.climate, info2: "Terreno: " + item.terrain, info3: "População: " + item.population };
+      return { name: item.name, info1: "Modelo: " + item.model, info2: "Tripulação: " + item.crew, info3: "Passageiros: " + item.passengers };
+    });
+    st.textContent = `Dados carregados ao vivo via SWAPI (${mapped.length} itens).`;
+    drawSW(mapped);
+  } catch {
+    const fb = FALLBACK[cat].filter(x => !q || x.name.toLowerCase().includes(q.toLowerCase()));
+    st.textContent = `Exibindo catálogo local em cache (${fb.length} itens — fallback resiliente).`;
+    drawSW(fb);
+  }
+}
+document.getElementById("sw-go").onclick = loadSW;
+document.getElementById("sw-cat").onchange = loadSW;
+loadSW();
+</script>
+</body>
+</html>
